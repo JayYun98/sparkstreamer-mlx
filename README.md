@@ -1,3 +1,5 @@
+> **Modified fork · sparkstreamer-mlx** — Unofficial Apple Silicon port of SparkStreamer RoLA attention. [MLX setup, scope and measurements](sparkstreamer/mlx/README.md). This is an attention component, not an MLX video generator. Upstream CUDA results below do not describe this port.
+
 <p align="center">
   <img src="assets/logo.png" alt="SparkDiffusion" width="520">
 </p>
