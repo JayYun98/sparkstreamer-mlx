@@ -1,4 +1,43 @@
-> **Modified fork · sparkstreamer-mlx** — Unofficial Apple Silicon port of SparkStreamer RoLA attention. [MLX setup, scope and measurements](sparkstreamer/mlx/README.md). This is an attention component, not an MLX video generator. Upstream CUDA results below do not describe this port.
+# SparkStreamer-MLX
+
+**Experimental · Work in progress** — An unofficial Apple Silicon port of [Alibaba Research’s SparkStreamer](https://github.com/AlibabaResearch/SparkDiffusion/tree/main/sparkstreamer). This fork currently runs the RoLA attention component on Metal. The original CUDA instructions and performance claims below belong to upstream.
+
+## What this fork adds
+
+- MLX block routing and selected KV gathers for sparse attention
+- Rank-128 correction, gating and cached history summaries
+- CPU reference checks against the original PyTorch implementation
+
+[Run the benchmark](sparkstreamer/mlx/README.md) · [Raw measurements](sparkstreamer/mlx/m5-pro.json)
+
+### Apple M5 Pro · 64 GB · FP32
+
+| Query tokens | Dense SDPA | Cached RoLA | Dense time / cached time |
+|---:|---:|---:|---:|
+| 512 | 4.35 ms | 6.92 ms | 0.63× |
+| 2,048 | 67.73 ms | 48.54 ms | 1.40× |
+| 4,096 | 295.43 ms | 158.21 ms | 1.87× |
+
+Single attention layer, 56 heads, synthetic QKV and real block-0 RoLA parameters, median of seven trials. Dense and sparse attention have different semantics. These measurements do not predict video frame rate.
+
+## Roadmap
+
+- [x] Native MLX RoLA attention
+- [x] Incremental KV history summaries
+- [x] Numerical checks for the no-position attention path
+- [ ] Full H3 Transformer
+- [ ] Quantized inference
+- [ ] Video and audio VAE
+- [ ] Image-to-video generation
+- [ ] Real-time streaming
+
+## Credits
+
+Modified fork of Alibaba Research’s SparkDiffusion. See [LICENSE.txt](LICENSE.txt) and [NOTICE](NOTICE) for attribution. Model weights are separate and subject to the [MiniMax H3 terms](https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/LICENSE).
+
+---
+
+## Upstream README
 
 <p align="center">
   <img src="assets/logo.png" alt="SparkDiffusion" width="520">
