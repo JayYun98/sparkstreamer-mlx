@@ -45,6 +45,8 @@ Keep model files outside the repository. Review the separate [H3 license](https:
 
 Replace --condition with --image-only for the **experimental ablation**: no language or vision tokens, only the VAE anchor. This is not the conditioning distribution used by the released model. The optional --prompt mode requires Transformers with Qwen3VL support and ROOT/{text_encoder,tokenizer,processor}; the full BF16 language encoder alone is too large for comfortable execution on a 64 GB Mac. It has not been verified on this machine.
 
+For the [M5 Pro runs](m5-pro-video.json), use `--image-only --seed 42` in place of `--condition condition.safetensors`, keeping 448×256 and 39 frames. Supply your own image. The 160×96 run produced color blocks and is not recommended. The two runs used separate processes, in ascending resolution order, without resetting the OS file cache. No speed comparison between resolutions should be inferred from setup time.
+
 ### Changing conditions while generating
 
 Add `--watch-condition` alongside `--condition`. Prepare a new condition for the same anchor and replace the watched file by atomic rename on the same filesystem. The sampler reads only the latest version between chunks. It rebuilds the prefix cache and retains the audiovisual history. In-flight chunks and already generated lookahead do not change. The CLI does not run an online text encoder for these updates.

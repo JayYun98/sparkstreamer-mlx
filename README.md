@@ -1,6 +1,6 @@
 # SparkStreamer-MLX
 
-**Experimental · Work in progress** — An unofficial Apple Silicon port of [Alibaba Research’s SparkStreamer](https://github.com/AlibabaResearch/SparkDiffusion/tree/main/sparkstreamer). This fork runs an experimental H3 image-to-video pipeline on Metal. It can publish segments as they are produced. **Real-time generation is not established.** The original CUDA instructions and performance claims below belong to upstream.
+**Experimental · Work in progress** — An unofficial Apple Silicon port of [Alibaba Research’s SparkStreamer](https://github.com/AlibabaResearch/SparkDiffusion/tree/main/sparkstreamer). This fork runs an experimental H3 image-to-video pipeline on Metal. It can publish segments as they are produced. **The tested Mac did not keep up with playback.** The original CUDA instructions and performance claims below belong to upstream.
 
 ## What this fork adds
 
@@ -11,7 +11,18 @@
 
 [Run on a Mac](sparkstreamer/mlx/README.md#experimental-h3-image-to-video-path) · [Attention benchmark](sparkstreamer/mlx/README.md) · [Raw attention measurements](sparkstreamer/mlx/m5-pro.json)
 
-### Apple M5 Pro · 64 GB · FP32
+### Video generation · Apple M5 Pro · 64 GB
+
+One run per size, 50 transformer layers, four steps, seed 42, still-image anchor only. Both outputs contain 39 frames at 24 fps (1.625 s) with 32 kHz stereo audio. Times include setup but exclude downloads.
+
+| Size | Setup | First 17 frames ready | MP4 ready | Generated fps | Visual result |
+|---|---:|---:|---:|---:|---|
+| 448×256 | 16.82 s | 54.02 s | 92.86 s | 0.42 | Recognizable subject, subtle movement |
+| 160×96 | 28.09 s | 41.99 s | 50.71 s | 0.77 | Failed: color blocks |
+
+At 448×256 the second segment arrived 38.65 s after the first, which contained only 0.71 s of playback. The test did not use Qwen prompt conditioning or verify live text control. [Raw run timings](sparkstreamer/mlx/m5-pro-video.json)
+
+### Attention only · Apple M5 Pro · 64 GB · FP32
 
 | Query tokens | Dense SDPA | Cached RoLA | Dense time / cached time |
 |---:|---:|---:|---:|
@@ -26,10 +37,11 @@ Recorded at commit 74f5c7a before tiling. Single attention layer, 56 heads, synt
 - [x] Native MLX RoLA attention
 - [x] Incremental KV history summaries
 - [x] Numerical checks for the no-position attention path
-- [ ] Full H3 Transformer
+- [x] Full H3 Transformer (50-layer forward, Stage 5 sampler)
 - [x] Quantized inference (MXFP8 weights, BF16 activations)
 - [x] Video and audio VAE (hybrid MLX / Torch)
-- [ ] Image-to-video generation
+- [x] Image-to-video generation (image-only test at 448×256)
+- [ ] Verify joint image/text conditioning with Qwen3-VL
 - [x] Incremental HLS segments and MP4 export
 - [ ] Real-time streaming (sustained generation at playback speed)
 

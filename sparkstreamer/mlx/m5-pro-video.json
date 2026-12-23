@@ -1,0 +1,73 @@
+{
+  "commit": "70a62bc",
+  "hardware": "Apple M5 Pro 64 GB",
+  "mlx": "0.32.4",
+  "tf32": false,
+  "seed": 42,
+  "frames": 39,
+  "mode": "image-only",
+  "runs": {
+    "160x96": [
+      {
+        "anchor_seconds": 14.885623791953549
+      },
+      {
+        "setup_seconds": 28.091015917016193
+      },
+      {
+        "segment": 0,
+        "frames": 17,
+        "elapsed": 13.902727250009775,
+        "interval_seconds": 13.902727250009775,
+        "stall_seconds": 0.0,
+        "generated": 13.606609749840572,
+        "playback": 0.7083333333333334
+      },
+      {
+        "segment": 1,
+        "frames": 39,
+        "elapsed": 22.553599332924932,
+        "interval_seconds": 8.650872082915157,
+        "stall_seconds": 7.942538749581823,
+        "generated": 22.334695582976565,
+        "playback": 1.625
+      },
+      {
+        "total_seconds": 50.70693466695957,
+        "end_to_end_fps": 0.7691255694344356,
+        "peak_mlx_bytes": 35976810848
+      }
+    ],
+    "448x256": [
+      {
+        "anchor_seconds": 7.391563541023061
+      },
+      {
+        "setup_seconds": 16.82241891603917
+      },
+      {
+        "segment": 0,
+        "frames": 17,
+        "elapsed": 37.200479625025764,
+        "interval_seconds": 37.200479625025764,
+        "stall_seconds": 0.0,
+        "generated": 36.94671383406967,
+        "playback": 0.7083333333333334
+      },
+      {
+        "segment": 1,
+        "frames": 39,
+        "elapsed": 75.85014608409256,
+        "interval_seconds": 38.64966645906679,
+        "stall_seconds": 37.94133312573346,
+        "generated": 75.62660095910542,
+        "playback": 1.625
+      },
+      {
+        "total_seconds": 92.85627633309923,
+        "end_to_end_fps": 0.42000391939147996,
+        "peak_mlx_bytes": 35976824352
+      }
+    ]
+  }
+}
