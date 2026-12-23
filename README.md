@@ -1,14 +1,15 @@
 # SparkStreamer-MLX
 
-**Experimental · Work in progress** — An unofficial Apple Silicon port of [Alibaba Research’s SparkStreamer](https://github.com/AlibabaResearch/SparkDiffusion/tree/main/sparkstreamer). This fork currently runs the RoLA attention component on Metal. The original CUDA instructions and performance claims below belong to upstream.
+**Experimental · Work in progress** — An unofficial Apple Silicon port of [Alibaba Research’s SparkStreamer](https://github.com/AlibabaResearch/SparkDiffusion/tree/main/sparkstreamer). This fork runs an experimental H3 image-to-video pipeline on Metal. It can publish segments as they are produced. **Real-time generation is not established.** The original CUDA instructions and performance claims below belong to upstream.
 
 ## What this fork adds
 
-- MLX block routing and selected KV gathers for sparse attention
-- Rank-128 correction, gating and cached history summaries
-- CPU reference checks against the original PyTorch implementation
+- H3 audiovisual transformer on MLX with packed MXFP8 weights and four denoising steps
+- RoLA sparse attention, tiled KV gathers, and reusable image and prompt keys
+- MLX image encoding, video and stereo audio decoding with Diffusers for loading and tiling
+- Incremental HLS output, MP4 export and optional updates from a prepared condition file
 
-[Run the benchmark](sparkstreamer/mlx/README.md) · [Raw measurements](sparkstreamer/mlx/m5-pro.json)
+[Run on a Mac](sparkstreamer/mlx/README.md#experimental-h3-image-to-video-path) · [Attention benchmark](sparkstreamer/mlx/README.md) · [Raw attention measurements](sparkstreamer/mlx/m5-pro.json)
 
 ### Apple M5 Pro · 64 GB · FP32
 
@@ -18,7 +19,7 @@
 | 2,048 | 67.73 ms | 48.54 ms | 1.40× |
 | 4,096 | 295.43 ms | 158.21 ms | 1.87× |
 
-Single attention layer, 56 heads, synthetic QKV and real block-0 RoLA parameters, median of seven trials. Dense and sparse attention have different semantics. These measurements do not predict video frame rate.
+Recorded at commit 74f5c7a before tiling. Single attention layer, 56 heads, synthetic QKV and real block-0 RoLA parameters, median of seven trials. Dense and sparse attention have different semantics. These measurements do not predict video frame rate.
 
 ## Roadmap
 
@@ -26,10 +27,11 @@ Single attention layer, 56 heads, synthetic QKV and real block-0 RoLA parameters
 - [x] Incremental KV history summaries
 - [x] Numerical checks for the no-position attention path
 - [ ] Full H3 Transformer
-- [ ] Quantized inference
-- [ ] Video and audio VAE
+- [x] Quantized inference (MXFP8 weights, BF16 activations)
+- [x] Video and audio VAE (hybrid MLX / Torch)
 - [ ] Image-to-video generation
-- [ ] Real-time streaming
+- [x] Incremental HLS segments and MP4 export
+- [ ] Real-time streaming (sustained generation at playback speed)
 
 ## Credits
 

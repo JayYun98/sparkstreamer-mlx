@@ -43,7 +43,7 @@ def _pool(blocks, n):
     return blocks.sum(3) / count[:, None]
 
 
-def _sparse(q, k, v, prefix):
+def _sparse(q, k, v, prefix, *, gather_bytes=512 * 1024**2):
     b,h,n,d = q.shape
     m = k.shape[2]
     if not 0 <= prefix <= m-n:
@@ -65,15 +65,31 @@ def _sparse(q, k, v, prefix):
     take = min(count,p+top+2)
     idx = mx.argsort(mx.where(route,ids,ids+count))[...,:take]
     valid = mx.take_along_axis(route,idx,axis=-1)
-    rows = idx[...,None]*64 + mx.arange(64)
-    mask = (valid[...,None] & (rows<m)).reshape(-1,1,1,take*64)
-    batch = mx.arange(b)[:,None,None,None]
-    heads = mx.arange(h)[None,:,None,None]
-    def gather(z):
-        return z[batch,heads,idx].reshape(-1,1,take*64,d)
-    sparse = mx.fast.scaled_dot_product_attention(
-        qb.reshape(-1,1,64,d),gather(kb),gather(_blocks(v)),scale=d**-.5,mask=mask)
-    return sparse.reshape(b,h,-1,d)[:,:,:n], route
+    # Bound temporary K+V gathers by splitting query blocks only. Routing
+    # still sees the entire key window, including the partial last block.
+    width = max(1, gather_bytes // (2 * b * h * take * 64 * d * k.itemsize))
+    batch = mx.arange(b)[:, None, None, None]
+    heads = mx.arange(h)[None, :, None, None]
+    vb = _blocks(v)
+
+    def attend(blocks, indices, live):
+        rows = indices[..., None] * 64 + mx.arange(64)
+        mask = (live[..., None] & (rows < m)).reshape(-1, 1, 1, take * 64)
+        keys = kb[batch, heads, indices].reshape(-1, 1, take * 64, d)
+        values = vb[batch, heads, indices].reshape(-1, 1, take * 64, d)
+        out = mx.fast.scaled_dot_product_attention(
+            blocks.reshape(-1, 1, 64, d), keys, values, scale=d**-0.5, mask=mask
+        )
+        return out.reshape(b, h, -1, d)
+
+    parts = []
+    for start in range(0, qb.shape[2], width):
+        span = slice(start, start + width)
+        part = attend(qb[:, :, span], idx[:, :, span], valid[:, :, span])
+        if width < qb.shape[2]:
+            mx.eval(part)  # Release temporary gathers before the next tile.
+        parts.append(part)
+    return mx.concatenate(parts, 2)[:, :, :n], route
 
 
 class RoLA:

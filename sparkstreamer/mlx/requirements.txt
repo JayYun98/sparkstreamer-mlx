@@ -1,0 +1,7 @@
+mlx==0.32.4
+diffusers==0.40.0
+torch>=2.8
+numpy
+accelerate
+safetensors
+Pillow
